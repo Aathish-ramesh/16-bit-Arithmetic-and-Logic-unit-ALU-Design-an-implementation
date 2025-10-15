@@ -1,0 +1,135 @@
+16-Bit Arithmetic and Logic Unit (ALU) in VHDL
+Overview
+
+This project implements a 16-bit Arithmetic and Logic Unit (ALU) using VHDL in a structural design style, with separate Control and Datapath modules. The ALU supports arithmetic, logic, shift, and rotate operations, along with status flags.
+
+The design is fully modular and consists of:
+
+Control Unit (Solution_Control.vhd)
+
+Datapath (Solution_Datapath.vhd)
+
+Registers (Solution_Reg16.vhd)
+
+Flags Unit (Solution_Flags.vhd)
+
+Shifter Unit (Solution_Shifter.vhd)
+
+Multiplexer (Solution_Mux2x16.vhd)
+
+Top-level module (Solution.vhd)
+
+Features
+
+The 16-bit ALU supports the following operations:
+
+Instruction Operation Notes
+0000 ADD A + B (register operands)
+0001 SUB A - B
+0010 INC_A Increment A by 1 (uses immediate)
+0011 DEC_A Decrement A by 1 (uses immediate)
+0100 AND A AND B
+0101 OR A OR B
+0110 XOR A XOR B
+0111 NOT_A Bitwise NOT of A
+1000 SHL Shift Left (A << 1 or shift amount)
+1001 SHR Logical Shift Right
+1010 ROL Rotate Left
+1011 ROR Rotate Right
+1100 PASS_A Pass A to output
+1101 PASS_B Pass B to output
+1110 CMP Compare A and B (sets flags)
+1111 CLR Clear output register
+
+Flags Generated:
+
+Zero — Set if ALU result is 0
+
+Sign — Set if ALU result is negative (MSB)
+
+Carry — Set if arithmetic operation generates carry
+
+OVF — Set if arithmetic overflow occurs
+
+File Structure
+File Description
+Solution.vhd Top-level module connecting Control and Datapath
+Solution_Control.vhd Generates control signals based on opcode
+Solution_Datapath.vhd Structural datapath with registers, ALU, MUX, and flags
+Solution_Reg16.vhd 16-bit register with synchronous load and reset
+Solution_Flags.vhd Generates Zero, Sign, Carry, and Overflow flags
+Solution_Shifter.vhd Implements shift and rotate operations
+Solution_Mux2x16.vhd 2-to-1 multiplexer to select ALU B input
+Solution_ALU.vhd Arithmetic and Logic Unit performing operations
+Design Description
+
+Control Unit
+
+Decodes the 4-bit instruction (INST)
+
+Generates control signals:
+
+ALU_Sel → ALU operation
+
+LD_A, LD_B, LD_OUT → load enables for registers
+
+B_SEL → selects between Register B and Immediate for ALU input
+
+SHAMT → shift amount
+
+Datapath
+
+Registers A and B store operands
+
+B_SEL MUX chooses ALU input B (immediate or register)
+
+ALU performs the operation specified by ALU_Sel
+
+Output register stores the result if LD_OUT is enabled
+
+Flags are updated based on ALU result
+
+Top-Level Module
+
+Wires Control unit to Datapath
+
+Provides global CLK and RST
+
+Accepts instruction (INST) and immediate (IMM) inputs
+
+Outputs ALU result and flags
+
+Usage
+
+Simulation
+
+Compile all VHDL files in a simulator (ModelSim, Vivado, etc.)
+
+Create a testbench to drive INST and IMM inputs
+
+Observe ALU_Out and flags (Zero, Sign, Carry, OVF)
+
+Test Example
+
+INST <= "0000"; -- ADD
+IMM <= x"0003"; -- Immediate value for B or ignored based on B_SEL
+CLK <= '0';
+RST <= '0';
+-- Observe ALU_Out for result and flags
+
+Increment Operation
+
+INST <= "0010"; -- INC_A
+IMM <= x"0001"; -- Constant 1
+B_SEL <= '1'; -- Select immediate
+-- ALU_Out will be A_reg + 1
+
+Notes
+
+The design is structural, modular, and easily extendable
+
+Shift and rotate operations are handled in Solution_Shifter.vhd
+
+MUX selection (B_SEL) is critical for immediate vs. register B operations
+
+Registers are synchronous with load enable and reset
